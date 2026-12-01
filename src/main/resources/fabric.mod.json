@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "nightlib",
+	"version": "${version}",
+	"name": "NightLib",
+	"description": "High-craft glass GUI, HUD, Typography, Notification, and Config framework for Fabric mods.",
+	"authors": [
+		"Tejas Janardhan"
+	],
+	"license": "All Rights Reserved",
+	"icon": "assets/nightlib/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.nightlib.NightLib"
+		],
+		"client": [
+			"dev.nightlib.client.NightLibClient"
+		]
+	},
+	"mixins": [
+		"nightlib.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"custom": {
+		"modmenu": {
+			"badges": [
+				"library"
+			]
+		}
+	}
+}

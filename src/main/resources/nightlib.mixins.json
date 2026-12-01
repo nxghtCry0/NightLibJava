@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "dev.nightlib.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"HudMixin",
+		"KeyboardHandlerMixin",
+		"MouseHandlerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
