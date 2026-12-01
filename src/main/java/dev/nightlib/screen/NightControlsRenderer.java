@@ -15,7 +15,7 @@ import dev.nightlib.render.SatoshiFont;
 import dev.nightlib.render.SatoshiWeight;
 import dev.nightlib.render.TextGradient;
 import dev.nightlib.theme.NightTheme;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +37,7 @@ final class NightControlsRenderer {
     }
 
     static void renderControlCell(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightUiConfig config,
         NightScreenState state,
         NightScreenActions actions,
@@ -83,7 +83,7 @@ final class NightControlsRenderer {
     }
 
     static void renderInlineControlRow(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightUiConfig config,
         NightScreenState state,
         NightScreenActions actions,
@@ -587,7 +587,7 @@ final class NightControlsRenderer {
     }
 
     static void renderClientControlRow(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightUiConfig config,
         NightScreenState state,
         NightScreenActions actions,
@@ -1085,7 +1085,7 @@ final class NightControlsRenderer {
         }
     }
 
-    private static void drawHorizontalChevron(GuiGraphicsExtractor graphics, float cx, float cy, boolean left, int color) {
+    private static void drawHorizontalChevron(GuiGraphics graphics, float cx, float cy, boolean left, int color) {
         float dx = left ? -1.4f : 1.4f;
         float halfH = 2.4f;
         NightRender.drawLine(graphics, cx - dx, cy - halfH, cx + dx, cy, 1.3f, color, color, 0.0f);
@@ -1093,7 +1093,7 @@ final class NightControlsRenderer {
     }
 
     private static void renderSeparator(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightTheme theme,
         NightControl.Separator sep,
         float x, float y, float w, float h, float alpha
@@ -1116,7 +1116,7 @@ final class NightControlsRenderer {
     }
 
     private static void drawLabelAndDescCentered(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         String label,
         String desc,
         float x,
@@ -1153,7 +1153,7 @@ final class NightControlsRenderer {
     }
 
     private static void drawWrappedDesc(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         String desc,
         float x, float startY, float maxW, float fontSize, float lineStep,
         float alpha, NightTheme theme

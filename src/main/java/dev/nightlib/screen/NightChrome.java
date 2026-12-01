@@ -19,7 +19,7 @@ import dev.nightlib.theme.BorderStyle;
 import dev.nightlib.theme.NightLayoutStyle;
 import dev.nightlib.theme.NightTheme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.Identifier;
 
@@ -47,7 +47,7 @@ final class NightChrome {
     }
 
     static void renderWindowSurface(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightUiConfig config,
         NightScreenState state,
         float panelW,
@@ -127,7 +127,7 @@ final class NightChrome {
     }
 
     static void renderLeftRail(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightUiConfig config,
         NightScreenState state,
         NightScreenActions actions,
@@ -236,7 +236,7 @@ final class NightChrome {
     }
 
     static void renderClientSidebar(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         Minecraft minecraft,
         NightUiConfig config,
         NightScreenState state,
@@ -505,7 +505,7 @@ final class NightChrome {
     }
 
     static void renderClientHeader(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightUiConfig config,
         NightScreenState state,
         NightScreenActions actions,
@@ -815,7 +815,7 @@ final class NightChrome {
     ) {}
 
     private static void renderClientFilterPillBar(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightScreenState state,
         NightTheme theme,
         NightCategory activeCategory,
@@ -997,7 +997,7 @@ final class NightChrome {
     }
 
     static void renderHeader(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         Minecraft minecraft,
         NightUiConfig config,
         NightScreenState state,
@@ -1316,7 +1316,7 @@ final class NightChrome {
         }
     }
 
-    private static void drawHudLayoutGlyph(GuiGraphicsExtractor graphics, float x, float y, float size, int color) {
+    private static void drawHudLayoutGlyph(GuiGraphics graphics, float x, float y, float size, int color) {
         int soft = NightColor.multiplyAlpha(color, 0.42f);
         NightRender.drawRoundedBorder(graphics, x, y, size, size, 2.2f, 0.85f, color);
         NightRender.drawRoundedRect(graphics, x + 1.5f, y + 1.5f, size * 0.42f, 2.0f, 0.8f, color);
@@ -1324,7 +1324,7 @@ final class NightChrome {
         NightRender.drawRoundedRect(graphics, x + 1.5f, y + size - 3.2f, size * 0.52f, 1.7f, 0.8f, soft);
     }
 
-    static void renderRipples(GuiGraphicsExtractor graphics, NightScreenState state, float dt, float panelAlpha) {
+    static void renderRipples(GuiGraphics graphics, NightScreenState state, float dt, float panelAlpha) {
         Iterator<NightScreenState.Ripple> iter = state.ripples.iterator();
         while (iter.hasNext()) {
             NightScreenState.Ripple r = iter.next();
@@ -1340,7 +1340,7 @@ final class NightChrome {
         }
     }
 
-    static void renderTooltip(GuiGraphicsExtractor graphics, NightUiConfig config, NightScreenState state, float panelW, float panelH, float panelAlpha) {
+    static void renderTooltip(GuiGraphics graphics, NightUiConfig config, NightScreenState state, float panelW, float panelH, float panelAlpha) {
         if (!config.theme().tooltipsEnabled() || state.tooltipAnim <= 0.02f || state.tooltipBody.isEmpty()) {
             return;
         }
@@ -1386,7 +1386,7 @@ final class NightChrome {
         }
     }
 
-    static void renderToast(GuiGraphicsExtractor graphics, NightUiConfig config, NightScreenState state, float panelW, float panelH, float panelAlpha) {
+    static void renderToast(GuiGraphics graphics, NightUiConfig config, NightScreenState state, float panelW, float panelH, float panelAlpha) {
         if (state.toastAnim <= 0.01f || state.toastText.isEmpty()) {
             return;
         }

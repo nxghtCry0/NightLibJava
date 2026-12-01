@@ -5,15 +5,15 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.nightlib.asset.NightAssets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.gui.render.state.GuiElementRenderState;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
@@ -233,7 +233,7 @@ public final class SatoshiFont {
     }
 
     public static void draw(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         String text,
         float x,
         float y,
@@ -312,7 +312,7 @@ public final class SatoshiFont {
                 pose.pushMatrix();
                 pose.translate(penX, y);
                 pose.scale(vScale, vScale);
-                graphics.text(vanillaFont, s, 0, 0, col, false);
+                graphics.drawString(vanillaFont, s, 0, 0, col, false);
                 pose.popMatrix();
                 penX += vanillaFont.width(s) * vScale;
             } else {
@@ -340,11 +340,11 @@ public final class SatoshiFont {
             return;
         }
 
-        graphics.guiRenderState.addGuiElement(new SatoshiTextRunState(setup, pose, quads, scissor, bounds));
+        graphics.guiRenderState.submitGuiElement(new SatoshiTextRunState(setup, pose, quads, scissor, bounds));
     }
 
     public static void drawCentered(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         String text,
         float centerX,
         float y,
@@ -357,7 +357,7 @@ public final class SatoshiFont {
     }
 
     public static void drawRight(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         String text,
         float rightX,
         float y,

@@ -2,16 +2,16 @@
 package dev.nightlib.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.nightlib.asset.NightIcon;
 import dev.nightlib.theme.BorderStyle;
 import dev.nightlib.theme.NightTheme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.gui.render.state.GuiElementRenderState;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix3x2f;
@@ -46,11 +46,11 @@ public final class NightRender {
         return 1.0f + (overshoot + 1.0f) * c * c * c + overshoot * c * c;
     }
 
-    public static void enableScissor(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1) {
+    public static void enableScissor(GuiGraphics graphics, int x0, int y0, int x1, int y1) {
         graphics.enableScissor(x0, y0, x1, y1);
     }
 
-    public static void disableScissor(GuiGraphicsExtractor graphics) {
+    public static void disableScissor(GuiGraphics graphics) {
         graphics.disableScissor();
     }
 
@@ -59,12 +59,12 @@ public final class NightRender {
         return 1.0f / (float) scale;
     }
 
-    public static void drawRoundedRect(GuiGraphicsExtractor graphics, float x, float y, float w, float h, float radius, int color) {
+    public static void drawRoundedRect(GuiGraphics graphics, float x, float y, float w, float h, float radius, int color) {
         drawRoundedGradient(graphics, x, y, w, h, radius, color, color);
     }
 
     public static void drawRoundedGradient(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h, float radius,
         int topColor, int bottomColor
     ) {
@@ -74,7 +74,7 @@ public final class NightRender {
     }
 
     public static void drawRoundedHorizontalGradient(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h, float radius,
         int leftColor, int rightColor
     ) {
@@ -84,7 +84,7 @@ public final class NightRender {
     }
 
     public static void drawRoundedQuadGradient(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h, float radius,
         int topLeft, int topRight, int bottomLeft, int bottomRight
     ) {
@@ -97,7 +97,7 @@ public final class NightRender {
         ScreenRectangle scissor = graphics.scissorStack.peek();
         ScreenRectangle bounds = computeBounds(x - 1f, y - 1f, x + w + 1f, y + h + 1f, pose, scissor);
         if (bounds == null) return;
-        graphics.guiRenderState.addGuiElement(new SmoothRoundedQuadState(
+        graphics.guiRenderState.submitGuiElement(new SmoothRoundedQuadState(
             pose, x, y, w, h,
             Math.clamp(radius, 0.0f, Math.min(w, h) * 0.5f),
             topLeft, topRight, bottomLeft, bottomRight,
@@ -106,7 +106,7 @@ public final class NightRender {
     }
 
     public static void drawTopBottomRoundedGradient(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h,
         float topRadius, float bottomRadius,
         int topLeft, int topRight, int bottomLeft, int bottomRight
@@ -121,7 +121,7 @@ public final class NightRender {
         ScreenRectangle bounds = computeBounds(x - 1f, y - 1f, x + w + 1f, y + h + 1f, pose, scissor);
         if (bounds == null) return;
         float maxR = Math.min(w * 0.5f, h);
-        graphics.guiRenderState.addGuiElement(new SmoothSelectiveRoundedQuadState(
+        graphics.guiRenderState.submitGuiElement(new SmoothSelectiveRoundedQuadState(
             pose, x, y, w, h,
             Math.clamp(topRadius, 0.0f, maxR),
             Math.clamp(bottomRadius, 0.0f, maxR),
@@ -130,7 +130,7 @@ public final class NightRender {
         ));
     }
 
-    public static void drawHueRainbowBar(GuiGraphicsExtractor graphics, float x, float y, float w, float h, float radius, float alpha) {
+    public static void drawHueRainbowBar(GuiGraphics graphics, float x, float y, float w, float h, float radius, float alpha) {
         if (w <= 2.0f || h <= 0.5f || alpha <= 0.01f) return;
         int[] stops = {
             NightColor.multiplyAlpha(0xFFFF0000, alpha),
@@ -152,7 +152,7 @@ public final class NightRender {
         disableScissor(graphics);
     }
 
-    public static void drawCheckerboard(GuiGraphicsExtractor graphics, float x, float y, float w, float h, float cellSize, float alpha) {
+    public static void drawCheckerboard(GuiGraphics graphics, float x, float y, float w, float h, float cellSize, float alpha) {
         if (w <= 1f || h <= 1f || alpha <= 0.01f) return;
         int cDark = NightColor.argb(Math.round(140f * alpha), 32, 35, 44);
         int cLight = NightColor.argb(Math.round(140f * alpha), 68, 74, 88);
@@ -176,14 +176,14 @@ public final class NightRender {
     }
 
     public static void drawRoundedBorder(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h, float radius, float thickness, int color
     ) {
         drawRoundedBorder(graphics, x, y, w, h, radius, thickness, color, color);
     }
 
     public static void drawRoundedBorder(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h, float radius, float thickness, int topColor, int bottomColor
     ) {
         if (w <= 1.0f || h <= 1.0f || thickness <= 0.05f) return;
@@ -192,7 +192,7 @@ public final class NightRender {
         ScreenRectangle scissor = graphics.scissorStack.peek();
         ScreenRectangle bounds = computeBounds(x - 2f, y - 2f, x + w + 2f, y + h + 2f, pose, scissor);
         if (bounds == null) return;
-        graphics.guiRenderState.addGuiElement(new SmoothRoundedBorderState(
+        graphics.guiRenderState.submitGuiElement(new SmoothRoundedBorderState(
             pose, x, y, w, h,
             Math.clamp(radius, 0.0f, Math.min(w, h) * 0.5f),
             thickness, topColor, bottomColor, scissor, bounds
@@ -200,7 +200,7 @@ public final class NightRender {
     }
 
     public static void drawRoundedShadow(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h, float radius, float spread, int shadowColor
     ) {
         if (w <= 1.0f || h <= 1.0f || spread <= 0.5f || NightColor.alpha(shadowColor) == 0) return;
@@ -208,7 +208,7 @@ public final class NightRender {
         ScreenRectangle scissor = graphics.scissorStack.peek();
         ScreenRectangle bounds = computeBounds(x - spread - 1f, y - spread - 1f, x + w + spread + 1f, y + h + spread + 1f, pose, scissor);
         if (bounds == null) return;
-        graphics.guiRenderState.addGuiElement(new SmoothRoundedShadowState(
+        graphics.guiRenderState.submitGuiElement(new SmoothRoundedShadowState(
             pose, x, y, w, h,
             Math.clamp(radius, 0.0f, Math.min(w, h) * 0.5f),
             spread, shadowColor, scissor, bounds
@@ -216,7 +216,7 @@ public final class NightRender {
     }
 
     public static void drawGlassCard(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h, float radius,
         int topFill, int bottomFill, int topBorder, int bottomBorder
     ) {
@@ -225,7 +225,7 @@ public final class NightRender {
     }
 
     public static void drawThemedGlassCard(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h, float radius,
         float baseTopAlpha, float baseBotAlpha, float baseRimTopAlpha, float baseRimBotAlpha,
         float alpha, float activeTintAmount, float hoverAmount, NightTheme theme
@@ -306,7 +306,7 @@ public final class NightRender {
     }
 
     public static void drawDynamicHoverFill(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h,
         float topRadius, float bottomRadius,
         float focusX, float focusY, float phase,
@@ -324,7 +324,7 @@ public final class NightRender {
         }
         float maxR = Math.min(w * 0.5f, h);
         HoverPalette pal = resolveHoverPalette(theme);
-        graphics.guiRenderState.addGuiElement(new DynamicHoverMeshState(
+        graphics.guiRenderState.submitGuiElement(new DynamicHoverMeshState(
             pose, x, y, w, h,
             Math.clamp(topRadius, 0.0f, maxR),
             Math.clamp(bottomRadius, 0.0f, maxR),
@@ -338,7 +338,7 @@ public final class NightRender {
     }
 
     public static void drawDynamicActiveStrip(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h,
         float topRadius, float bottomRadius,
         int restLeft, int restRight,
@@ -361,7 +361,7 @@ public final class NightRender {
         }
         float maxR = Math.min(w * 0.5f, h);
         HoverPalette pal = resolveHoverPalette(theme);
-        graphics.guiRenderState.addGuiElement(new DynamicActiveStripState(
+        graphics.guiRenderState.submitGuiElement(new DynamicActiveStripState(
             pose, x, y, w, h,
             Math.clamp(topRadius, 0.0f, maxR),
             Math.clamp(bottomRadius, 0.0f, maxR),
@@ -376,7 +376,7 @@ public final class NightRender {
     }
 
     public static void drawDynamicHoverBorder(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h,
         float radius, float thickness,
         int baseTopRim, int baseBotRim,
@@ -405,7 +405,7 @@ public final class NightRender {
             case GLOW, ACCENT -> 1.12f;
             default -> 0.96f;
         };
-        graphics.guiRenderState.addGuiElement(new DynamicHoverBorderState(
+        graphics.guiRenderState.submitGuiElement(new DynamicHoverBorderState(
             pose, x, y, w, h,
             Math.clamp(radius, 0.0f, Math.min(w, h) * 0.5f),
             thickness,
@@ -421,7 +421,7 @@ public final class NightRender {
     }
 
     public static void drawDynamicThemedGlassCard(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h, float radius,
         float baseTopAlpha, float baseBotAlpha, float baseRimTopAlpha, float baseRimBotAlpha,
         float alpha, float activeTintAmount, float hoverAmount,
@@ -487,7 +487,7 @@ public final class NightRender {
     }
 
     public static void drawIconBadge(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightIcon icon,
         float bx, float by, float size,
         float activeBlend, float alpha, NightTheme theme
@@ -520,7 +520,7 @@ public final class NightRender {
     }
 
     public static void drawSwitch(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x, float y, float w, float h,
         float t, float hover, float alpha, NightTheme theme
     ) {
@@ -550,7 +550,7 @@ public final class NightRender {
         );
     }
 
-    public static void drawIcon(GuiGraphicsExtractor graphics, NightIcon icon, float x, float y, float size, int color) {
+    public static void drawIcon(GuiGraphics graphics, NightIcon icon, float x, float y, float size, int color) {
         if (icon == null || size <= 0.2f || NightColor.alpha(color) == 0) return;
         if (icon.isItemIcon()) {
             float alpha = NightColor.alpha(color) / 255.0f;
@@ -561,7 +561,7 @@ public final class NightRender {
     }
 
     public static void drawTexturedQuad(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         Identifier textureId,
         float x, float y, float w, float h,
         float u0, float v0, float u1, float v1, int color
@@ -573,13 +573,13 @@ public final class NightRender {
         ScreenRectangle scissor = graphics.scissorStack.peek();
         ScreenRectangle bounds = computeBounds(x, y, x + w, y + h, pose, scissor);
         if (bounds == null) return;
-        graphics.guiRenderState.addGuiElement(new SmoothTexturedQuadState(
+        graphics.guiRenderState.submitGuiElement(new SmoothTexturedQuadState(
             setup, pose, x, y, x + w, y + h, u0, v0, u1, v1, color, scissor, bounds
         ));
     }
 
     public static void drawCircularPlayerAvatar(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         Identifier skinTexture,
         float cx, float cy, float radius, int tintColor
     ) {
@@ -591,16 +591,16 @@ public final class NightRender {
         ScreenRectangle bounds = computeBounds(cx - radius - 1f, cy - radius - 1f, cx + radius + 1f, cy + radius + 1f, pose, scissor);
         if (bounds == null) return;
 
-        graphics.guiRenderState.addGuiElement(new CircularAvatarState(
+        graphics.guiRenderState.submitGuiElement(new CircularAvatarState(
             setup, pose, cx, cy, radius, 8f / 64f, 8f / 64f, 16f / 64f, 16f / 64f, tintColor, scissor, bounds
         ));
-        graphics.guiRenderState.addGuiElement(new CircularAvatarState(
+        graphics.guiRenderState.submitGuiElement(new CircularAvatarState(
             setup, pose, cx, cy, radius, 40f / 64f, 8f / 64f, 48f / 64f, 16f / 64f, tintColor, scissor, bounds
         ));
     }
 
     public static void drawLine(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x0, float y0, float x1, float y1,
         float thickness, int color0, int color1, float glowAlpha
     ) {
@@ -618,33 +618,33 @@ public final class NightRender {
             pose, scissor
         );
         if (bounds == null) return;
-        graphics.guiRenderState.addGuiElement(new SmoothLineState(
+        graphics.guiRenderState.submitGuiElement(new SmoothLineState(
             pose, x0, y0, x1, y1, halfW, px, color0, color1, Math.clamp(glowAlpha, 0.0f, 1.0f), scissor, bounds
         ));
     }
 
-    public static void drawCircleOutline(GuiGraphicsExtractor graphics, float cx, float cy, float radius, float thickness, int color) {
+    public static void drawCircleOutline(GuiGraphics graphics, float cx, float cy, float radius, float thickness, int color) {
         if (radius <= 0.5f || thickness <= 0.05f || NightColor.alpha(color) == 0) return;
         Matrix3x2f pose = new Matrix3x2f(graphics.pose());
         ScreenRectangle scissor = graphics.scissorStack.peek();
         float pad = radius + thickness + 1.5f;
         ScreenRectangle bounds = computeBounds(cx - pad, cy - pad, cx + pad, cy + pad, pose, scissor);
         if (bounds == null) return;
-        graphics.guiRenderState.addGuiElement(new CircleRingState(pose, cx, cy, radius, thickness, color, scissor, bounds));
+        graphics.guiRenderState.submitGuiElement(new CircleRingState(pose, cx, cy, radius, thickness, color, scissor, bounds));
     }
 
-    public static void drawCircleFilled(GuiGraphicsExtractor graphics, float cx, float cy, float radius, int color) {
+    public static void drawCircleFilled(GuiGraphics graphics, float cx, float cy, float radius, int color) {
         if (radius <= 0.25f || NightColor.alpha(color) == 0) return;
         Matrix3x2f pose = new Matrix3x2f(graphics.pose());
         ScreenRectangle scissor = graphics.scissorStack.peek();
         float pad = radius + 1.5f;
         ScreenRectangle bounds = computeBounds(cx - pad, cy - pad, cx + pad, cy + pad, pose, scissor);
         if (bounds == null) return;
-        graphics.guiRenderState.addGuiElement(new CircleFillState(pose, cx, cy, radius, color, scissor, bounds));
+        graphics.guiRenderState.submitGuiElement(new CircleFillState(pose, cx, cy, radius, color, scissor, bounds));
     }
 
     public static void drawArcRing(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float cx, float cy, float radius, float thickness,
         float startAngleRad, float sweepAngleRad, int startColor, int endColor
     ) {
@@ -655,13 +655,13 @@ public final class NightRender {
         float pad = radius + thickness + 2.0f;
         ScreenRectangle bounds = computeBounds(cx - pad, cy - pad, cx + pad, cy + pad, pose, scissor);
         if (bounds == null) return;
-        graphics.guiRenderState.addGuiElement(new ArcRingState(
+        graphics.guiRenderState.submitGuiElement(new ArcRingState(
             pose, cx, cy, radius, thickness, startAngleRad, sweepAngleRad, startColor, endColor, scissor, bounds
         ));
     }
 
     public static void drawFilledTriangle(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x0, float y0, float x1, float y1, float x2, float y2, int color
     ) {
         if (NightColor.alpha(color) == 0) return;
@@ -673,10 +673,10 @@ public final class NightRender {
         float maxY = Math.max(y0, Math.max(y1, y2)) + 1.5f;
         ScreenRectangle bounds = computeBounds(minX, minY, maxX, maxY, pose, scissor);
         if (bounds == null) return;
-        graphics.guiRenderState.addGuiElement(new TriangleElementState(pose, x0, y0, x1, y1, x2, y2, color, scissor, bounds));
+        graphics.guiRenderState.submitGuiElement(new TriangleElementState(pose, x0, y0, x1, y1, x2, y2, color, scissor, bounds));
     }
 
-    public static void drawDiamondMarker(GuiGraphicsExtractor graphics, float cx, float cy, float radiusPx, int color) {
+    public static void drawDiamondMarker(GuiGraphics graphics, float cx, float cy, float radiusPx, int color) {
         if (NightColor.alpha(color) == 0 || radiusPx <= 0.2f) return;
         float px = screenPixelSize();
         float r = radiusPx * px;
@@ -685,7 +685,7 @@ public final class NightRender {
         ScreenRectangle scissor = graphics.scissorStack.peek();
         ScreenRectangle bounds = computeBounds(cx - shadowR - px, cy - shadowR - px, cx + shadowR + px, cy + shadowR + px, pose, scissor);
         if (bounds == null) return;
-        graphics.guiRenderState.addGuiElement(new DiamondMarkerState(pose, cx, cy, r, px, color, scissor, bounds));
+        graphics.guiRenderState.submitGuiElement(new DiamondMarkerState(pose, cx, cy, r, px, color, scissor, bounds));
     }
 
     private static ScreenRectangle computeBounds(float x0, float y0, float x1, float y1, Matrix3x2fc pose, ScreenRectangle scissor) {

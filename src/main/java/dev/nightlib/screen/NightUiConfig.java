@@ -68,7 +68,7 @@ public final class NightUiConfig {
         this.sidebarBrandTitle = (b.sidebarBrandTitle != null && !b.sidebarBrandTitle.isBlank())
             ? b.sidebarBrandTitle
             : this.title.getString().toUpperCase(Locale.ROOT);
-        this.sidebarSubtitle = b.sidebarSubtitle != null ? b.sidebarSubtitle : "Fabric 26.3";
+        this.sidebarSubtitle = b.sidebarSubtitle != null ? b.sidebarSubtitle : "Fabric 1.21.11";
         this.allowLayoutSwitch = b.allowLayoutSwitch;
         this.defaultPanelWidth = b.defaultPanelWidth;
         this.defaultPanelHeight = b.defaultPanelHeight;
@@ -146,7 +146,7 @@ public final class NightUiConfig {
         private final NightCatalog catalog;
         private Component title = Component.literal("NightLib");
         private String sidebarBrandTitle;
-        private String sidebarSubtitle = "Fabric 26.3";
+        private String sidebarSubtitle = "Fabric 1.21.11";
         private boolean allowLayoutSwitch = true;
         private float defaultPanelWidth = 668.0f;
         private float defaultPanelHeight = 432.0f;

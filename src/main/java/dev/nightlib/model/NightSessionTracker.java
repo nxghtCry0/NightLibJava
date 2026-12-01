@@ -228,7 +228,7 @@ public final class NightSessionTracker {
             hasPositionSample = true;
         }
 
-        boolean swingingNow = player.isSwinging();
+        boolean swingingNow = player.swinging;
         if (swingingNow && !prevSwinging) {
             swingCount++;
         }

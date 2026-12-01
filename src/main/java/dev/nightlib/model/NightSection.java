@@ -3,7 +3,7 @@ package dev.nightlib.model;
 
 import dev.nightlib.render.SmoothScroller;
 import dev.nightlib.theme.NightTheme;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 
@@ -11,7 +11,7 @@ public interface NightSection {
     record MeasureContext(float areaW, NightTheme theme) {}
 
     record RenderContext(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         SmoothScroller scroller,
         float areaX,
         float areaW,

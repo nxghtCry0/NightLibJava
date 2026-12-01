@@ -57,7 +57,7 @@ public record NightInputBind(boolean isMouse, int code, int modifiers) {
                 case InputConstants.MOUSE_BUTTON_5 -> "MB5";
                 case InputConstants.MOUSE_BUTTON_6 -> "MB6";
                 case InputConstants.MOUSE_BUTTON_7 -> "MB7";
-                case InputConstants.MOUSE_BUTTON_8 -> "MB8";
+                case 7 -> "MB8";
                 default -> "M" + code;
             };
             return prefix + mb;
@@ -83,7 +83,7 @@ public record NightInputBind(boolean isMouse, int code, int modifiers) {
             case InputConstants.KEY_LEFT -> "LEFT";
             case InputConstants.KEY_RIGHT -> "RGHT";
             default -> {
-                String raw = InputConstants.Type.KEYBOARD.getOrCreate(code).getDisplayName().getString().trim();
+                String raw = InputConstants.Type.KEYSYM.getOrCreate(code).getDisplayName().getString().trim();
                 if (raw.isEmpty()) {
                     yield "K" + code;
                 }

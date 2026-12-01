@@ -21,7 +21,7 @@ import dev.nightlib.render.TextGradient;
 import dev.nightlib.theme.NightCardStyle;
 import dev.nightlib.theme.NightLayoutStyle;
 import dev.nightlib.theme.NightTheme;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
 
 import java.util.EnumMap;
@@ -167,7 +167,7 @@ final class NightBindSettingsModal implements NightModal {
 
     @Override
     public void render(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightScreenActions actions,
         float panelW,
         float panelH,

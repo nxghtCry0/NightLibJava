@@ -1,13 +1,13 @@
 // src/main/java/dev/nightlib/model/NightModal.java
 package dev.nightlib.model;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 
 public interface NightModal {
     void render(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightScreenActions actions,
         float panelW,
         float panelH,

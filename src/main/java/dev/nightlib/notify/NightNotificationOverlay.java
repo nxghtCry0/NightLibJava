@@ -10,7 +10,7 @@ import dev.nightlib.render.SatoshiWeight;
 import dev.nightlib.render.TextGradient;
 import dev.nightlib.theme.NightTheme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -134,9 +134,9 @@ public final class NightNotificationOverlay {
         ));
     }
 
-    public void renderHud(GuiGraphicsExtractor graphics) {
+    public void renderHud(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
-        if (config.suppressHudForScreen().test(mc.gui.screen())) {
+        if (config.suppressHudForScreen().test(mc.screen)) {
             return;
         }
         if (!config.enabled().getAsBoolean()) {
@@ -156,7 +156,7 @@ public final class NightNotificationOverlay {
         renderStack(graphics, guiW, guiH, false, 1.0f);
     }
 
-    public void renderInsidePanel(GuiGraphicsExtractor graphics, float panelW, float panelH, float panelAlpha) {
+    public void renderInsidePanel(GuiGraphics graphics, float panelW, float panelH, float panelAlpha) {
         if (!config.enabled().getAsBoolean() || entries.isEmpty()) {
             return;
         }
@@ -164,7 +164,7 @@ public final class NightNotificationOverlay {
     }
 
     private void renderStack(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float areaW, float areaH,
         boolean insidePanel, float masterAlpha
     ) {
@@ -216,7 +216,7 @@ public final class NightNotificationOverlay {
     }
 
     private void drawCard(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         Entry entry,
         float x, float y, float w, float h,
         float ageSec, float alpha, boolean compact

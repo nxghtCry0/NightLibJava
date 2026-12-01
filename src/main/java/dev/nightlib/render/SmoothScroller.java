@@ -3,7 +3,7 @@ package dev.nightlib.render;
 
 import dev.nightlib.theme.NightTheme;
 import dev.nightlib.theme.NightThemeContext;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 public final class SmoothScroller {
     private float target;
@@ -148,7 +148,7 @@ public final class SmoothScroller {
     }
 
     public void drawScrollbar(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x,
         float viewTop,
         float viewBottom,
@@ -162,7 +162,7 @@ public final class SmoothScroller {
     }
 
     public void drawScrollbar(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float x,
         float viewTop,
         float viewBottom,

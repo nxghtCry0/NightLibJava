@@ -199,14 +199,14 @@ public final class NightApp {
     public void openScreen() {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null) {
-            mc.gui.setScreen(createScreen());
+            mc.setScreen(createScreen());
         }
     }
 
     public void openHudEditor() {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null) {
-            mc.gui.setScreen(new NightHudEditorScreen(hudManager, mc.gui.screen(), sounds, configStore::save));
+            mc.setScreen(new NightHudEditorScreen(hudManager, mc.screen, sounds, configStore::save));
         }
     }
 

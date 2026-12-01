@@ -13,7 +13,7 @@ import dev.nightlib.render.SatoshiWeight;
 import dev.nightlib.render.TextGradient;
 import dev.nightlib.theme.NightTheme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,7 +26,7 @@ import java.util.function.Supplier;
 public abstract class NightHudElement {
     @FunctionalInterface
     public interface CustomRenderer {
-        void render(GuiGraphicsExtractor graphics, NightTheme theme, float width, float height, float alpha, boolean previewInEditor);
+        void render(GuiGraphics graphics, NightTheme theme, float width, float height, float alpha, boolean previewInEditor);
     }
 
     private final String id;
@@ -135,7 +135,7 @@ public abstract class NightHudElement {
     public abstract float measureHeight(NightTheme theme, boolean previewInEditor);
 
     public abstract void renderContent(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightTheme theme,
         float width,
         float height,
@@ -166,7 +166,7 @@ public abstract class NightHudElement {
             }
 
             @Override
-            public void renderContent(GuiGraphicsExtractor graphics, NightTheme theme, float w, float h, float alpha, boolean previewInEditor) {
+            public void renderContent(GuiGraphics graphics, NightTheme theme, float w, float h, float alpha, boolean previewInEditor) {
                 renderer.render(graphics, theme, w, h, alpha, previewInEditor);
             }
         };
@@ -199,7 +199,7 @@ public abstract class NightHudElement {
             }
 
             @Override
-            public void renderContent(GuiGraphicsExtractor graphics, NightTheme theme, float w, float h, float alpha, boolean previewInEditor) {
+            public void renderContent(GuiGraphics graphics, NightTheme theme, float w, float h, float alpha, boolean previewInEditor) {
                 float r = Math.min(h * 0.5f, 9.0f * theme.cornerRadiusScale());
                 int accent = theme.accentColor();
                 if (showBg.get()) {
@@ -262,7 +262,7 @@ public abstract class NightHudElement {
             }
 
             @Override
-            public void renderContent(GuiGraphicsExtractor graphics, NightTheme theme, float w, float h, float alpha, boolean previewInEditor) {
+            public void renderContent(GuiGraphics graphics, NightTheme theme, float w, float h, float alpha, boolean previewInEditor) {
                 List<String> list = entries(previewInEditor);
                 if (list.isEmpty()) return;
                 boolean rightAligned = anchor().normX() >= 0.5f;

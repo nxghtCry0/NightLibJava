@@ -4,7 +4,7 @@ package dev.nightlib.hud;
 import dev.nightlib.theme.NightTheme;
 import dev.nightlib.theme.NightThemeContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -69,12 +69,12 @@ public final class NightHudManager {
         }
     }
 
-    public void renderHud(GuiGraphicsExtractor graphics) {
+    public void renderHud(GuiGraphics graphics) {
         if (!masterEnabled || elements.isEmpty()) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.gui.screen() instanceof NightHudEditorScreen) {
+        if (mc.screen instanceof NightHudEditorScreen) {
             return;
         }
         int guiW = mc.getWindow().getGuiScaledWidth();

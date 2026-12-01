@@ -7,7 +7,7 @@ import dev.nightlib.render.SatoshiFont;
 import dev.nightlib.render.SatoshiWeight;
 import dev.nightlib.render.TextGradient;
 import dev.nightlib.theme.NightTheme;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 @FunctionalInterface
 public interface NightHeaderAccessory {
     float render(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         float rightEdgeX,
         float headerY,
         float headerH,

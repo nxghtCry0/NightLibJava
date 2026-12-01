@@ -15,7 +15,7 @@ import dev.nightlib.render.TextGradient;
 import dev.nightlib.theme.AccentPreset;
 import dev.nightlib.theme.NightTheme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 
@@ -86,7 +86,7 @@ public final class NightColorPickerModal implements NightModal {
 
     @Override
     public void render(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightScreenActions actions,
         float panelW,
         float panelH,

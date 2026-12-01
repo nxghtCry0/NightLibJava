@@ -1,23 +1,30 @@
 // src/main/java/dev/nightlib/render/BlockIconRenderer.java
 package dev.nightlib.render;
 
+import com.mojang.blaze3d.ProjectionType;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.textures.FilterMode;
 import dev.nightlib.asset.LucideIcon;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.render.GuiItemAtlas;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
+import net.minecraft.client.gui.render.state.BlitRenderState;
+import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
+import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
-import net.minecraft.client.renderer.state.gui.BlitRenderState;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -27,16 +34,15 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.joml.Matrix3x2f;
-import org.joml.Matrix3x2fc;
 
+import java.util.HashMap;
 import java.util.Locale;
-import java.util.Set;
+import java.util.Map;
 
 public final class BlockIconRenderer {
     private static volatile boolean pipRegistered = false;
     private static long currentFrameId = 1L;
-    private static long lastAtlasFrameId = 0L;
-    private static GuiItemAtlas sharedAtlas;
+    private static NightItemAtlas sharedAtlas;
     private static int sharedSlotSize = 0;
     private static Object lastResourceManager;
 
@@ -60,7 +66,7 @@ public final class BlockIconRenderer {
     }
 
     public static void drawBlockIcon(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         String blockId,
         int fallbackColor,
         float x,
@@ -83,7 +89,7 @@ public final class BlockIconRenderer {
     }
 
     public static void drawBlockIcon(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         Block block,
         Identifier blockId,
         int fallbackColor,
@@ -98,7 +104,7 @@ public final class BlockIconRenderer {
     }
 
     public static void drawItemStackIcon(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         ItemStack stack,
         Identifier resourceId,
         int fallbackColor,
@@ -131,7 +137,7 @@ public final class BlockIconRenderer {
                 mc.getItemModelResolver().updateForTopItem(
                     itemState, stack, ItemDisplayContext.GUI, mc.level, mc.player, 0
                 );
-                graphics.guiRenderState.addPicturesInPictureState(new NightItemPipState(
+                graphics.guiRenderState.submitPicturesInPictureState(new NightItemPipState(
                     pose, itemState, x, y, size, a,
                     ix0, iy0, ix0 + iw, iy0 + ih,
                     scissor, bounds
@@ -145,7 +151,7 @@ public final class BlockIconRenderer {
                 pose.pushMatrix();
                 pose.translate(x, y);
                 pose.scale(scale, scale);
-                graphics.item(stack, 0, 0);
+                graphics.renderItem(stack, 0, 0);
                 pose.popMatrix();
                 return;
             }
@@ -168,7 +174,7 @@ public final class BlockIconRenderer {
         );
     }
 
-    private static GuiItemAtlas ensureAtlas(FeatureRenderDispatcher dispatcher, int guiScale) {
+    private static NightItemAtlas ensureAtlas(int guiScale) {
         Minecraft mc = Minecraft.getInstance();
         Object resMgr = mc != null ? mc.getResourceManager() : null;
         int desiredSlot = Math.clamp(Math.max(1, guiScale) * 32, 64, 160);
@@ -177,20 +183,180 @@ public final class BlockIconRenderer {
             if (sharedAtlas != null) {
                 sharedAtlas.close();
             }
-            int texSize = GuiItemAtlas.computeTextureSizeFor(desiredSlot, 96);
-            sharedAtlas = new GuiItemAtlas(dispatcher, texSize, desiredSlot);
+            sharedAtlas = new NightItemAtlas(desiredSlot);
             sharedSlotSize = desiredSlot;
             lastResourceManager = resMgr;
-            lastAtlasFrameId = currentFrameId;
-        } else if (lastAtlasFrameId != currentFrameId) {
-            sharedAtlas.endFrame();
-            lastAtlasFrameId = currentFrameId;
         }
         return sharedAtlas;
     }
 
+    private static final class SlotEntry {
+        final int sx;
+        final int sy;
+        final float u0;
+        final float u1;
+        final float v0;
+        final float v1;
+        long lastRenderedFrame = -1L;
+
+        SlotEntry(int sx, int sy, float u0, float u1, float v0, float v1) {
+            this.sx = sx;
+            this.sy = sy;
+            this.u0 = u0;
+            this.u1 = u1;
+            this.v0 = v0;
+            this.v1 = v1;
+        }
+    }
+
+    private static final class NightItemAtlas implements AutoCloseable {
+        private final int slotSize;
+        private final int gridCols;
+        private final int texSize;
+        private final GpuTexture colorTex;
+        private final GpuTextureView colorView;
+        private final GpuTexture depthTex;
+        private final GpuTextureView depthView;
+        private final CachedOrthoProjectionMatrixBuffer orthoProj;
+        private final Map<Object, SlotEntry> slots = new HashMap<>(128);
+        private final SlotEntry scratchSlot;
+        private int nextSlotIndex = 1;
+
+        NightItemAtlas(int slotSize) {
+            this.slotSize = slotSize;
+            GpuDevice device = RenderSystem.getDevice();
+            int maxTex = Math.max(slotSize * 2, device.getMaxTextureSize());
+            this.gridCols = Math.clamp(maxTex / slotSize, 2, 10);
+            this.texSize = this.gridCols * slotSize;
+
+            this.colorTex = device.createTexture(
+                "NightLib item atlas",
+                GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_RENDER_ATTACHMENT,
+                TextureFormat.RGBA8,
+                this.texSize,
+                this.texSize,
+                1,
+                1
+            );
+            this.colorView = device.createTextureView(this.colorTex);
+            this.depthTex = device.createTexture(
+                "NightLib item atlas depth",
+                GpuTexture.USAGE_RENDER_ATTACHMENT,
+                TextureFormat.DEPTH32,
+                this.texSize,
+                this.texSize,
+                1,
+                1
+            );
+            this.depthView = device.createTextureView(this.depthTex);
+            device.createCommandEncoder().clearColorAndDepthTextures(this.colorTex, 0, this.depthTex, 1.0);
+
+            this.orthoProj = new CachedOrthoProjectionMatrixBuffer("nightlib_item_atlas", -1000.0f, 1000.0f, true);
+            this.scratchSlot = buildSlot(0);
+        }
+
+        private SlotEntry buildSlot(int idx) {
+            int col = idx % gridCols;
+            int row = idx / gridCols;
+            int sx = col * slotSize;
+            int sy = row * slotSize;
+            float u0 = (float) sx / (float) texSize;
+            float u1 = (float) (sx + slotSize) / (float) texSize;
+            float v0 = (float) (texSize - sy) / (float) texSize;
+            float v1 = (float) (texSize - sy - slotSize) / (float) texSize;
+            return new SlotEntry(sx, sy, u0, u1, v0, v1);
+        }
+
+        int textureSize() {
+            return texSize;
+        }
+
+        GpuTextureView textureView() {
+            return colorView;
+        }
+
+        SlotEntry getOrUpdate(TrackingItemStackRenderState itemState, MultiBufferSource.BufferSource bufferSource, long frameId) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc == null || mc.gameRenderer == null) {
+                return null;
+            }
+            Object identity = itemState.getModelIdentity();
+            SlotEntry slot;
+            boolean clearSlotFirst = false;
+
+            if (identity == null) {
+                slot = scratchSlot;
+                clearSlotFirst = true;
+            } else {
+                slot = slots.get(identity);
+                if (slot != null) {
+                    if (!itemState.isAnimated() || slot.lastRenderedFrame == frameId) {
+                        return slot;
+                    }
+                    clearSlotFirst = true;
+                } else {
+                    int capacity = gridCols * gridCols;
+                    if (nextSlotIndex >= capacity) {
+                        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(colorTex, 0, depthTex, 1.0);
+                        slots.clear();
+                        nextSlotIndex = 1;
+                    }
+                    slot = buildSlot(nextSlotIndex++);
+                    slots.put(identity, slot);
+                }
+            }
+
+            int glScissorY = texSize - slot.sy - slotSize;
+            if (clearSlotFirst) {
+                RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(
+                    colorTex, 0, depthTex, 1.0, slot.sx, glScissorY, slotSize, slotSize
+                );
+            }
+
+            GpuTextureView prevColor = RenderSystem.outputColorTextureOverride;
+            GpuTextureView prevDepth = RenderSystem.outputDepthTextureOverride;
+            RenderSystem.outputColorTextureOverride = colorView;
+            RenderSystem.outputDepthTextureOverride = depthView;
+            try {
+                RenderSystem.setProjectionMatrix(orthoProj.getBuffer((float) texSize, (float) texSize), ProjectionType.ORTHOGRAPHIC);
+                mc.gameRenderer.getLighting().setupFor(
+                    itemState.usesBlockLight() ? Lighting.Entry.ITEMS_3D : Lighting.Entry.ITEMS_FLAT
+                );
+                RenderSystem.enableScissorForRenderTypeDraws(slot.sx, glScissorY, slotSize, slotSize);
+                try {
+                    PoseStack poseStack = new PoseStack();
+                    poseStack.translate(slot.sx + slotSize * 0.5f, slot.sy + slotSize * 0.5f, 0.0f);
+                    poseStack.scale((float) slotSize, (float) -slotSize, (float) slotSize);
+
+                    FeatureRenderDispatcher dispatcher = mc.gameRenderer.getFeatureRenderDispatcher();
+                    itemState.submit(poseStack, dispatcher.getSubmitNodeStorage(), 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
+                    dispatcher.renderAllFeatures();
+                    bufferSource.endBatch();
+                } finally {
+                    RenderSystem.disableScissorForRenderTypeDraws();
+                }
+            } finally {
+                RenderSystem.outputColorTextureOverride = prevColor;
+                RenderSystem.outputDepthTextureOverride = prevDepth;
+            }
+
+            slot.lastRenderedFrame = frameId;
+            return slot;
+        }
+
+        @Override
+        public void close() {
+            colorView.close();
+            colorTex.close();
+            depthView.close();
+            depthTex.close();
+            orthoProj.close();
+            slots.clear();
+        }
+    }
+
     public record NightItemPipState(
-        Matrix3x2fc pose,
+        Matrix3x2f pose,
         TrackingItemStackRenderState itemState,
         float drawX,
         float drawY,
@@ -210,6 +376,10 @@ public final class BlockIconRenderer {
     }
 
     public static final class NightItemPipRenderer extends PictureInPictureRenderer<NightItemPipState> {
+        public NightItemPipRenderer(MultiBufferSource.BufferSource bufferSource) {
+            super(bufferSource);
+        }
+
         @Override
         public Class<NightItemPipState> getRenderStateClass() {
             return NightItemPipState.class;
@@ -221,35 +391,28 @@ public final class BlockIconRenderer {
         }
 
         @Override
-        protected void renderToTexture(NightItemPipState state, PoseStack poseStack, SubmitNodeCollector collector) {
+        protected void renderToTexture(NightItemPipState state, PoseStack poseStack) {
         }
 
         @Override
         public void prepare(
             NightItemPipState state,
             GuiRenderState guiRenderState,
-            FeatureRenderDispatcher dispatcher,
             int guiScale
         ) {
-            GuiItemAtlas atlas = ensureAtlas(dispatcher, guiScale);
-            GuiItemAtlas.SlotView slot = atlas.getOrUpdate(state.itemState());
-            if (slot == null) {
-                Object id = state.itemState().getModelIdentity();
-                if (id != null && atlas.tryPrepareFor(Set.of(id))) {
-                    slot = atlas.getOrUpdate(state.itemState());
-                }
-            }
+            NightItemAtlas atlas = ensureAtlas(guiScale);
+            SlotEntry slot = atlas.getOrUpdate(state.itemState(), this.bufferSource, currentFrameId);
             if (slot == null) {
                 return;
             }
 
             float eps = 0.5f / Math.max(512.0f, (float) atlas.textureSize());
-            float uSign = slot.u1() >= slot.u0() ? 1.0f : -1.0f;
-            float vSign = slot.v1() >= slot.v0() ? 1.0f : -1.0f;
-            float u0 = slot.u0() + eps * uSign;
-            float u1 = slot.u1() - eps * uSign;
-            float v0 = slot.v0() + eps * vSign;
-            float v1 = slot.v1() - eps * vSign;
+            float uSign = slot.u1 >= slot.u0 ? 1.0f : -1.0f;
+            float vSign = slot.v1 >= slot.v0 ? 1.0f : -1.0f;
+            float u0 = slot.u0 + eps * uSign;
+            float u1 = slot.u1 - eps * uSign;
+            float v0 = slot.v0 + eps * vSign;
+            float v1 = slot.v1 - eps * vSign;
 
             Matrix3x2f itemPose = new Matrix3x2f(state.pose())
                 .translate(state.drawX(), state.drawY())
@@ -259,10 +422,10 @@ public final class BlockIconRenderer {
             int premulColor = NightColor.argb(a, a, a, a);
 
             TextureSetup setup = TextureSetup.singleTexture(
-                slot.textureView(),
+                atlas.textureView(),
                 RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
             );
-            guiRenderState.addBlitToCurrentLayer(new BlitRenderState(
+            guiRenderState.submitBlitToCurrentLayer(new BlitRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                 setup,
                 itemPose,

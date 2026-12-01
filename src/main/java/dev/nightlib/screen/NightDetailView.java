@@ -20,7 +20,7 @@ import dev.nightlib.render.TextGradient;
 import dev.nightlib.theme.NightCardStyle;
 import dev.nightlib.theme.NightLayoutStyle;
 import dev.nightlib.theme.NightTheme;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,7 +53,7 @@ final class NightDetailView {
     }
 
     static void render(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightUiConfig config,
         NightScreenState state,
         NightScreenActions actions,
@@ -79,7 +79,7 @@ final class NightDetailView {
     }
 
     private static void renderClientDetail(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightUiConfig config,
         NightScreenState state,
         NightScreenActions actions,
@@ -431,7 +431,7 @@ final class NightDetailView {
     }
 
     private static void renderClientChoicesRow(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightTheme theme,
         NightScreenState state,
         NightCard card,
@@ -617,7 +617,7 @@ final class NightDetailView {
     }
 
     private static void renderClientBindRow(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightUiConfig config,
         NightScreenState state,
         NightScreenActions actions,
@@ -739,7 +739,7 @@ final class NightDetailView {
     }
 
     private static BindMode renderSlidingBindModeSelector(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightScreenState state,
         NightTheme theme,
         String cardId,
@@ -880,7 +880,7 @@ final class NightDetailView {
     }
 
     private static void drawClientRowLabel(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         String title,
         String desc,
         float x,
@@ -920,7 +920,7 @@ final class NightDetailView {
     }
 
     private static void renderClassicDetail(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightUiConfig config,
         NightScreenState state,
         NightScreenActions actions,

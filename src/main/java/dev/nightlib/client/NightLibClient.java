@@ -12,10 +12,10 @@ import dev.nightlib.render.BlockIconRenderer;
 import dev.nightlib.screen.NightScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 
@@ -24,7 +24,7 @@ public final class NightLibClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        PictureInPictureRendererRegistry.register(ctx -> new BlockIconRenderer.NightItemPipRenderer());
+        SpecialGuiElementRegistry.register(ctx -> new BlockIconRenderer.NightItemPipRenderer(ctx.vertexConsumers()));
         BlockIconRenderer.markPipRegistered();
         ClientTickEvents.END_CLIENT_TICK.register(NightLibClient::onEndClientTick);
     }
@@ -47,7 +47,7 @@ public final class NightLibClient implements ClientModInitializer {
         }
     }
 
-    public static void renderHudOverlays(GuiGraphicsExtractor graphics) {
+    public static void renderHudOverlays(GuiGraphics graphics) {
         BlockIconRenderer.beginGuiFrame();
         for (NightApp app : NightLib.apps()) {
             app.hudManager().renderHud(graphics);
@@ -67,7 +67,7 @@ public final class NightLibClient implements ClientModInitializer {
             return false;
         }
         Minecraft mc = Minecraft.getInstance();
-        Screen activeScreen = mc.gui.screen();
+        Screen activeScreen = mc.screen;
         if (activeScreen instanceof NightScreen nightScreen) {
             if (action == InputConstants.PRESS) {
                 return nightScreen.onRawKeyForBind(keyCode, event.modifiers());
@@ -102,7 +102,7 @@ public final class NightLibClient implements ClientModInitializer {
 
     public static boolean onMouseInput(int button, int action, int modifiers) {
         Minecraft mc = Minecraft.getInstance();
-        Screen activeScreen = mc.gui.screen();
+        Screen activeScreen = mc.screen;
         if (activeScreen instanceof NightScreen nightScreen) {
             if (action == InputConstants.PRESS) {
                 return nightScreen.onRawMouseButtonForBind(button);

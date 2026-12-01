@@ -20,7 +20,7 @@ import dev.nightlib.render.TextGradient;
 import dev.nightlib.theme.NightLayoutStyle;
 import dev.nightlib.theme.NightTheme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
@@ -231,7 +231,7 @@ final class NightDevShowcase {
             }
 
             @Override
-            public void renderContent(GuiGraphicsExtractor graphics, NightTheme theme, float w, float h, float alpha, boolean previewInEditor) {
+            public void renderContent(GuiGraphics graphics, NightTheme theme, float w, float h, float alpha, boolean previewInEditor) {
                 String posTxt = formatCoords();
                 float r = Math.min(h * 0.5f, 8.5f * theme.cornerRadiusScale());
                 if (showBg.get()) {

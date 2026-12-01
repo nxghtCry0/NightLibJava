@@ -16,7 +16,7 @@ import dev.nightlib.render.TextGradient;
 import dev.nightlib.theme.NightLayoutStyle;
 import dev.nightlib.theme.NightTheme;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
@@ -29,7 +29,7 @@ final class NightDashboardView {
     }
 
     static void render(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         Minecraft minecraft,
         NightUiConfig config,
         NightScreenState state,

@@ -13,7 +13,7 @@ import dev.nightlib.render.SatoshiFont;
 import dev.nightlib.render.SatoshiWeight;
 import dev.nightlib.render.TextGradient;
 import dev.nightlib.theme.NightTheme;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -124,16 +124,16 @@ public final class NightHudEditorScreen extends Screen {
         if (onSave != null) {
             onSave.run();
         }
-        minecraft.gui.setScreen(parentScreen);
+        minecraft.setScreen(parentScreen);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float a) {
         graphics.fill(0, 0, width, height, NightColor.argb(108, 9, 11, 16));
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float a) {
         BlockIconRenderer.beginGuiFrame();
         long now = System.nanoTime();
         float dt = Math.clamp(Math.max(0L, now - lastFrameNanos) / 1_000_000_000.0f, 0.0005f, 0.05f);
@@ -229,7 +229,7 @@ public final class NightHudEditorScreen extends Screen {
         }
     }
 
-    private void renderAlignmentGrid(GuiGraphicsExtractor graphics, int accent) {
+    private void renderAlignmentGrid(GuiGraphics graphics, int accent) {
         if (savedGridMode == GridMode.OFF) {
             return;
         }
@@ -282,7 +282,7 @@ public final class NightHudEditorScreen extends Screen {
         NightRender.drawCircleOutline(graphics, cx, cy, 4.0f, 0.85f, NightColor.multiplyAlpha(accent, 0.50f));
     }
 
-    private void renderBottomToolbar(GuiGraphicsExtractor graphics, NightTheme theme, int accent, int mouseX, int mouseY) {
+    private void renderBottomToolbar(GuiGraphics graphics, NightTheme theme, int accent, int mouseX, int mouseY) {
         float btnFont = 5.0f;
         float btnH = 18.0f;
         float barPad = 4.5f;
@@ -364,7 +364,7 @@ public final class NightHudEditorScreen extends Screen {
         }
     }
 
-    private void renderInspectorPopover(GuiGraphicsExtractor graphics, NightTheme theme, int accent, int mouseX, int mouseY, float dt) {
+    private void renderInspectorPopover(GuiGraphics graphics, NightTheme theme, int accent, int mouseX, int mouseY, float dt) {
         NightHudElement elem = inspectedElement;
         if (elem == null) {
             return;
@@ -517,7 +517,7 @@ public final class NightHudEditorScreen extends Screen {
     }
 
     private static void renderMiniSlider(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightTheme theme,
         int accent,
         float alpha,
@@ -548,7 +548,7 @@ public final class NightHudEditorScreen extends Screen {
     }
 
     private static void drawMiniActionBtn(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         NightTheme theme,
         int accent,
         float alpha,

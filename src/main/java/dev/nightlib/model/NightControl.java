@@ -6,7 +6,7 @@ import dev.nightlib.asset.NightIcon;
 import dev.nightlib.bind.BindMode;
 import dev.nightlib.bind.NightInputBind;
 import dev.nightlib.render.NightColor;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 
@@ -574,7 +574,7 @@ public abstract class NightControl {
         @FunctionalInterface
         public interface Renderer {
             void render(
-                GuiGraphicsExtractor graphics,
+                GuiGraphics graphics,
                 NightScreenActions actions,
                 float x, float y, float w, float h,
                 float mouseX, float mouseY,

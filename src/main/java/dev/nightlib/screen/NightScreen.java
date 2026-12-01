@@ -23,7 +23,7 @@ import dev.nightlib.render.NightRender;
 import dev.nightlib.render.SmoothScroller;
 import dev.nightlib.theme.NightLayoutStyle;
 import dev.nightlib.theme.NightTheme;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -108,7 +108,6 @@ public class NightScreen extends Screen implements NightScreenActions {
         return config.pauseGame();
     }
 
-    @Override
     public boolean isInputCaptured() {
         boolean modalFocused = state.activeModal != null && state.activeModal.isTextInputFocused();
         boolean customFocused = hasCustomSectionTextFocus();
@@ -230,17 +229,6 @@ public class NightScreen extends Screen implements NightScreenActions {
 
     @Override
     public void syncTextInput() {
-        boolean active = state.searchFocused
-            || state.focusedTextControl != null
-            || state.editingSlider != null
-            || state.editingRangeSlider != null
-            || (state.activeModal != null && state.activeModal.isTextInputFocused())
-            || hasCustomSectionTextFocus();
-        if (active) {
-            minecraft.textInputManager().startTextInput(this);
-        } else {
-            minecraft.textInputManager().stopTextInput(this);
-        }
     }
 
     private void unfocusInlineInputs() {
@@ -495,7 +483,7 @@ public class NightScreen extends Screen implements NightScreenActions {
     @Override
     public void openHudEditor() {
         if (config.hudManager() == null) return;
-        minecraft.gui.setScreen(new NightHudEditorScreen(config.hudManager(), this, config.sounds(), this::triggerAutoSave));
+        minecraft.setScreen(new NightHudEditorScreen(config.hudManager(), this, config.sounds(), this::triggerAutoSave));
     }
 
     @Override
@@ -568,17 +556,16 @@ public class NightScreen extends Screen implements NightScreenActions {
 
     @Override
     public void removed() {
-        minecraft.textInputManager().stopTextInput(this);
         super.removed();
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float a) {
         if (minecraft.level == null) {
-            extractPanorama(graphics, a);
+            renderPanorama(graphics, a);
         }
         if (config.theme().blurEnabled()) {
-            extractBlurredBackground(graphics);
+            renderBlurredBackground(graphics);
         }
         float eased = NightRender.easeOutCubic(state.openProgress);
         int scrimAlpha = config.theme().backdropScrimAlpha(eased);
@@ -588,7 +575,7 @@ public class NightScreen extends Screen implements NightScreenActions {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float a) {
         BlockIconRenderer.beginGuiFrame();
         long now = System.nanoTime();
         float rawDt = Math.max(0L, now - lastFrameNanos) / 1_000_000_000.0f;
@@ -603,7 +590,7 @@ public class NightScreen extends Screen implements NightScreenActions {
         } else {
             state.openProgress = Math.max(0.0f, state.openProgress - animDt * 7.2f);
             if (state.openProgress <= 0.01f) {
-                minecraft.gui.setScreen(null);
+                minecraft.setScreen(null);
                 return;
             }
         }
@@ -761,7 +748,7 @@ public class NightScreen extends Screen implements NightScreenActions {
     }
 
     private void renderBaseCardsRegion(
-        GuiGraphicsExtractor graphics,
+        GuiGraphics graphics,
         boolean clientLayout,
         boolean searchMode,
         NightCategory activeCategory,
