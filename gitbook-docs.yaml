@@ -1,11 +1,75 @@
 $schema: https://api.gitbook.com/gitbook-docs.yaml
+version: 1
+
 site:
-  title: nxght Docs
+  title: NightLib
   structure:
-    - type: space
-      key: space-1
-      title: Docs
-      path: docs
+    - type: section
+      key: section-guides
+      title: Guides
+      path: guides
       default: true
-      content:
-        directory: ./docs
+      icon: book-open
+      description: Setup, architecture, and practical guides for NightLib
+      children:
+        - type: space
+          key: space-getting-started
+          title: Getting Started
+          path: getting-started
+          default: true
+          content:
+            directory: ./docs/getting-started
+            language: en
+        - type: space
+          key: space-guides
+          title: Guides & Concepts
+          path: concepts
+          content:
+            directory: ./docs/guides
+            language: en
+
+    - type: section
+      key: section-api
+      title: API Reference
+      path: api
+      icon: code
+      description: Complete class-by-class Java API reference for every package
+      children:
+        - type: space
+          key: space-api-core
+          title: Core & Model
+          path: core-model
+          default: true
+          content:
+            directory: ./docs/api-core
+            language: en
+        - type: space
+          key: space-api-ui
+          title: UI, Theme & Render
+          path: ui-theme-render
+          content:
+            directory: ./docs/api-ui
+            language: en
+        - type: space
+          key: space-api-systems
+          title: Systems & Mixins
+          path: systems
+          content:
+            directory: ./docs/api-systems
+            language: en
+
+    - type: section
+      key: section-examples
+      title: Recipes & Examples
+      path: examples
+      icon: sparkles
+      description: Copy-pasteable Fabric mod integration recipes
+      children:
+        - type: space
+          key: space-cookbook
+          title: Integration Cookbook
+          path: cookbook
+          default: true
+          content:
+            directory: ./docs/cookbook
+            language: en
