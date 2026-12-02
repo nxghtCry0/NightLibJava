@@ -1,6 +1,4 @@
 $schema: https://api.gitbook.com/gitbook-docs.yaml
-version: 1
-
 site:
   title: NightLib
   structure:
@@ -8,9 +6,9 @@ site:
       key: section-guides
       title: Guides
       path: guides
-      default: true
-      icon: book-open
       description: Setup, architecture, and practical guides for NightLib
+      icon: book-open
+      default: true
       children:
         - type: space
           key: space-getting-started
@@ -27,13 +25,12 @@ site:
           content:
             directory: ./docs/guides
             language: en
-
     - type: section
       key: section-api
       title: API Reference
       path: api
-      icon: code
       description: Complete class-by-class Java API reference for every package
+      icon: code
       children:
         - type: space
           key: space-api-core
@@ -57,13 +54,12 @@ site:
           content:
             directory: ./docs/api-systems
             language: en
-
     - type: section
       key: section-examples
       title: Recipes & Examples
       path: examples
-      icon: sparkles
       description: Copy-pasteable Fabric mod integration recipes
+      icon: sparkles
       children:
         - type: space
           key: space-cookbook
